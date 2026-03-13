@@ -1,0 +1,78 @@
+# Model configuration
+model:
+  architecture: "mobilenet_v2_edge"
+  num_classes: 1000
+  input_size: [3, 224, 224]
+  pretrained: false
+  width_multiplier: 1.0
+
+# Training configuration
+training:
+  batch_size: 32
+  epochs: 100
+  learning_rate: 0.001
+  weight_decay: 1e-4
+  optimizer: "adam"
+  scheduler: "cosine"
+  early_stopping:
+    patience: 10
+    min_delta: 0.001
+
+# Data configuration
+data:
+  dataset: "synthetic"
+  data_dir: "data/raw"
+  num_samples: 10000
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  augmentation:
+    enabled: true
+    rotation: 15
+    horizontal_flip: true
+    color_jitter: 0.1
+
+# Compression configuration
+compression:
+  quantization:
+    enabled: true
+    method: "ptq"
+    bits: 8
+    calibration_samples: 100
+  
+  pruning:
+    enabled: true
+    method: "magnitude"
+    sparsity: 0.5
+    global_pruning: true
+  
+  distillation:
+    enabled: false
+    teacher_model: "resnet18"
+    temperature: 3.0
+    alpha: 0.7
+    loss_type: "kl_divergence"
+
+# Export configuration
+export:
+  formats: ["onnx", "tflite"]
+  output_dir: "models/exported"
+  tflite_quantization: "dynamic"
+  opset_version: 11
+
+# Evaluation configuration
+evaluation:
+  metrics: ["accuracy", "latency", "size", "memory"]
+  batch_sizes: [1, 8, 32]
+  num_warmup: 10
+  num_iterations: 100
+  device: "cpu"
+
+# Logging configuration
+logging:
+  level: "INFO"
+  log_file: "logs/training.log"
+  log_interval: 10
+
+# Reproducibility
+seed: 42
